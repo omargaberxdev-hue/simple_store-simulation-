@@ -11,6 +11,7 @@
     <Compile Include="Product.fs" />
     <Compile Include="Catalog.fs" />
     <Compile Include="UI.fs" />
+    <Compile Include="CartOps.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 
