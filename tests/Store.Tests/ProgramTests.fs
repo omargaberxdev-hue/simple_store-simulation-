@@ -71,7 +71,7 @@ let ``remove updates the cart and a failed remove shows its message``() =
     let output = runWith "2\nPen\n4\nPen\n4\nPen\n3\n6\n"
     Assert.Contains("Removed from cart.", output)
     Assert.Contains("not in cart", output)
-    Assert.Contains("CART:\n", output)
+    Assert.Matches(@"CART:\r?\n", output)
 
 [<Fact; Trait("Category", "Unit")>]
 let ``checkout uses the current cart and returns to the menu``() =

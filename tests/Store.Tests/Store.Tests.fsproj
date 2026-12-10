@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net8.0-windows</TargetFramework>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
@@ -10,6 +10,7 @@
     <Compile Include="E2EHelper.fs" />
     <Compile Include="CatalogTests.fs" />
     <Compile Include="UITests.fs" />
+    <Compile Include="CartOpsTests.fs" />
     <Compile Include="ProgramTests.fs" />
     <Compile Include="E2ETests.fs" />
   </ItemGroup>
