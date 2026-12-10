@@ -11,7 +11,11 @@ dotnet test --filter "Category=Unit"          # or Integration / E2E
 ## What is already here (M7)
 
 - `src/Store/Program.fs`: menu loop (`run`), menu parsing, and `Actions`, the functions the
-  menu calls. Placeholders in `defaultActions` say "not implemented yet".
+  menu calls. Browsing is connected; cart and checkout actions are still placeholders.
+- `src/Store/Product.fs`: the immutable `Product` record.
+- `src/Store/Catalog.fs`: a hardcoded, read-only catalog. `Catalog.tryFind` matches names
+  without regard to case or surrounding spaces.
+- `src/Store/UI.fs`: formats the catalog for the browse menu.
 - `tests/Store.Tests`: tests of the menu loop and the E2E helper `runApp`.
 - CI: `.github/workflows/ci.yml` runs Unit, Integration and E2E tests on every pull request.
 

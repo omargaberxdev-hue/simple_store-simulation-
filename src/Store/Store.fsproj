@@ -8,6 +8,9 @@
   <!-- F# compiles files in the order listed: a file can only use files ABOVE it.
        Add your own file ABOVE Program.fs. Program.fs must stay last. -->
   <ItemGroup>
+    <Compile Include="Product.fs" />
+    <Compile Include="Catalog.fs" />
+    <Compile Include="UI.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 
