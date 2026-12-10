@@ -6,6 +6,11 @@ open System.Globalization
 open System.Windows.Forms
 open Store
 
+/// Item shown in the remove checklist: display text plus the cart product name.
+type internal CartChoice(name: string, qty: int) =
+    member _.Name = name
+    override _.ToString() = $"{name} (x{qty})"
+
 type MainForm() as this =
     inherit Form()
 
@@ -73,15 +78,49 @@ type MainForm() as this =
         let counts =
             cart
             |> List.countBy id
-            |> List.map (fun (name, qty) -> $"{name} (x{qty})", name)
+            |> List.map (fun (name, qty) -> CartChoice(name, qty))
 
         removeChoices.Items.Clear()
         counts
-        |> List.iter (fun (text, _) -> removeChoices.Items.Add(text) |> ignore)
-        counts
-        |> List.iteri (fun i _ -> removeChoices.SetItemChecked(i, false))
+        |> List.iter (fun choice -> removeChoices.Items.Add(choice) |> ignore)
 
         totalLabel.Text <- $"Total: {money (CartOps.total cart)}"
+
+    let applyAddResult result =
+        match result with
+        | Ok newCart ->
+            cart <- newCart
+            statusLabel.Text <- ""
+            refreshCart ()
+            true
+        | Error msg ->
+            statusLabel.Text <- msg
+            false
+
+    let onAddSelected () =
+        match productList.SelectedItems.Count with
+        | 0 -> statusLabel.Text <- "Select a product from the list first."
+        | _ ->
+            let name = productList.SelectedItems.[0].Text
+            CartOps.add name cart |> applyAddResult |> ignore
+
+    let onAddByName () =
+        if CartOps.add nameBox.Text cart |> applyAddResult then
+            nameBox.Clear()
+
+    let onRemove () =
+        let names =
+            removeChoices.CheckedItems
+            |> Seq.cast<CartChoice>
+            |> Seq.map (fun choice -> choice.Name)
+            |> List.ofSeq
+
+        if List.isEmpty names then
+            statusLabel.Text <- "Check at least one product type to remove."
+        else
+            cart <- CartOps.removeMany names cart
+            statusLabel.Text <- ""
+            refreshCart ()
 
     do
         this.Text <- "Store Simulator"
@@ -153,5 +192,13 @@ type MainForm() as this =
 
         container.Controls.Add(layout) |> ignore
         this.Controls.Add(container) |> ignore
+
+        addButton.Click.Add(fun _ -> onAddSelected ())
+        addByNameButton.Click.Add(fun _ -> onAddByName ())
+        removeButton.Click.Add(fun _ -> onRemove ())
+        nameBox.KeyDown.Add(fun args ->
+            if args.KeyCode = Keys.Enter then
+                onAddByName ()
+                args.SuppressKeyPress <- true)
 
         refreshCart ()

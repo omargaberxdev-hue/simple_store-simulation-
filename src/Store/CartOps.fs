@@ -49,6 +49,11 @@ module CartOps =
                 else
                     Error $"{product.Name} is not in your cart."
 
+    /// Removes every entry whose product name is in `names`. Used by the GUI
+    /// to delete several product types at once. Unknown names are ignored.
+    let removeMany (names: string list) (cart: string list) : string list =
+        cart |> List.filter (fun item -> not (List.contains item names))
+
     let total (cart: string list) : decimal = cart |> List.sumBy priceOf
 
     let private lines (cart: string list) : string list =

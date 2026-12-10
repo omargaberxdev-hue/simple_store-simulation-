@@ -74,6 +74,21 @@ let ``remove rejects an unknown product`` () =
     | Error msg -> Assert.Contains("Product not found", msg)
 
 [<Fact; Trait("Category", "Unit")>]
+let ``removeMany deletes every entry of the selected product types`` () =
+    let cart = CartOps.removeMany [ "Pen"; "Ruler" ] [ "Pen"; "Notebook"; "Pen"; "Ruler"; "Eraser" ]
+    Assert.Equal<string list>([ "Notebook"; "Eraser" ], cart)
+
+[<Fact; Trait("Category", "Unit")>]
+let ``removeMany with no names leaves the cart unchanged`` () =
+    let cart = [ "Pen"; "Pen" ]
+    Assert.Equal<string list>(cart, CartOps.removeMany [] cart)
+
+[<Fact; Trait("Category", "Unit")>]
+let ``removeMany ignores names that are not in the cart`` () =
+    let cart = [ "Pen" ]
+    Assert.Equal<string list>(cart, CartOps.removeMany [ "Pencil" ] cart)
+
+[<Fact; Trait("Category", "Unit")>]
 let ``total is zero for an empty cart and sums every entry`` () =
     Assert.Equal(0M, CartOps.total [])
     Assert.Equal(7.50M, CartOps.total [ "Pen"; "Pen"; "Ruler"; "Notebook" ])

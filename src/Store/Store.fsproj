@@ -10,7 +10,6 @@
 		<Compile Include="Product.fs" />
 		<Compile Include="Catalog.fs" />
 		<Compile Include="CartOps.fs" />
-		<Compile Include="UI.fs" />
 		<Compile Include="MainForm.fs" />
 		<Compile Include="Program.fs" />
 	</ItemGroup>

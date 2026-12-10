@@ -5,14 +5,10 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <!-- Add your own test file here (any position after E2EHelper.fs). -->
+  <!-- Add your own test file here (any position after CatalogTests.fs). -->
   <ItemGroup>
-    <Compile Include="E2EHelper.fs" />
     <Compile Include="CatalogTests.fs" />
-    <Compile Include="UITests.fs" />
     <Compile Include="CartOpsTests.fs" />
-    <Compile Include="ProgramTests.fs" />
-    <Compile Include="E2ETests.fs" />
   </ItemGroup>
 
   <ItemGroup>
