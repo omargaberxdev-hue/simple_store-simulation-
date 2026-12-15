@@ -8,6 +8,8 @@
   <!-- Add your own test file here (any position after E2EHelper.fs). -->
   <ItemGroup>
     <Compile Include="E2EHelper.fs" />
+    <Compile Include="CatalogTests.fs" />
+    <Compile Include="UITests.fs" />
     <Compile Include="ProgramTests.fs" />
     <Compile Include="E2ETests.fs" />
   </ItemGroup>
