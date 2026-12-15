@@ -1,44 +1,50 @@
-# Simple Store Simulator (F#)
+# Simple Store Simulator (F# Windows Forms)
 
-Console app: browse products, manage a cart, view the total.
+A Windows Forms store simulator written in F#. Browse the product catalog, add
+items to a cart by selection or by typing a name, remove product types, and see
+the running total — all in a single scrolling window.
+
+## Run
+
+Requires Windows and the .NET 8 SDK.
 
 ```
 dotnet run --project src/Store
-dotnet test                                   # everything
-dotnet test --filter "Category=Unit"          # or Integration / E2E
 ```
 
-## What is already here (M7)
+## Test
 
-- `src/Store/Program.fs`: menu loop (`run`), menu parsing, and `Actions`, the functions the
-  menu calls. Browsing is connected; cart and checkout actions are still placeholders.
-- `src/Store/Product.fs`: the immutable `Product` record.
-- `src/Store/Catalog.fs`: a hardcoded, read-only catalog. `Catalog.tryFind` matches names
-  without regard to case or surrounding spaces.
-- `src/Store/UI.fs`: formats the catalog for the browse menu.
-- `tests/Store.Tests`: tests of the menu loop and the E2E helper `runApp`.
-- CI: `.github/workflows/ci.yml` runs Unit, Integration and E2E tests on every pull request.
+```
+dotnet test
+```
 
-## Adding your feature
+## Project structure
 
-1. Create your module file in `src/Store/` and add ONE line for it in `Store.fsproj`, above `Program.fs`.
-2. Create your test file in `tests/Store.Tests/` and add ONE line in `Store.Tests.fsproj`.
-3. Tag every test: `[<Fact; Trait("Category", "Unit")>]` (or `"Integration"`, `"E2E"`).
-4. Ask M7 to connect your function to the matching entry of `Actions` in `Program.fs`
-   (or do it yourself in a tiny PR, since it is one line).
+- `src/Store/Product.fs` — immutable `Product` record (`Name`, `Price`, `Description`)
+- `src/Store/Catalog.fs` — catalog stored as an F# `Product list`, with
+  case-insensitive `tryFind`
+- `src/Store/CartOps.fs` — pure cart operations; the cart is a `string list` of
+  product names (duplicates represent quantity)
+- `src/Store/MainForm.fs` — the Windows Forms UI
+- `src/Store/Program.fs` — WinForms entry point
+- `tests/Store.Tests/` — xUnit unit tests (`CatalogTests.fs`, `CartOpsTests.fs`)
 
-## TDD workflow
+## Features
 
-1. `git checkout main && git pull`, then `git checkout -b feature/<name>`
-2. Write your tests first and commit them ("test: ..."). They fail (red).
-3. Write the code until they pass (green) and commit ("feat: ...").
-4. Run `dotnet test` (everything), push, and open a draft PR early so CI runs on every push.
-5. When green, mark ready, get 1 review, merge, delete the branch.
+- **Product list** — name, price, and description for every catalog product,
+  stored in an F# collection (`Catalog.products`)
+- **Browse products** — `ListView` with Name / Price / Description columns
+- **Add to cart** — select a product and click **Add to Cart**, or type a name
+  and click **Add by Name** (Enter also works); invalid names show a status
+  message
+- **View cart** — every addition is shown as its own line
+- **Total cost** — updated after every change
+- **Remove** — check one or more product types and click **Remove Selected** to
+  delete all of their units at once; clicking with nothing checked shows a
+  status message
 
-## When do tests run?
+## Cart semantics
 
-| Moment                    | What runs                                  |
-| ------------------------- | ------------------------------------------ |
-| Locally while coding      | your tests, then everything before pushing |
-| Every push to a PR branch | CI: all Unit, then Integration, then E2E   |
-| After merge into `main` | CI again                                   |
+- The cart is a `string list` of product names; repeated names mean quantity
+- Adding an already-carted product adds another unit and increases the total
+- `CartOps.removeMany` removes every entry of the selected product types

@@ -6,5 +6,5 @@ open System.Windows.Forms
 let main _ =
     Application.EnableVisualStyles()
     Application.SetCompatibleTextRenderingDefault(false)
-    Application.Run(Store.MainForm.MainForm())
+    Application.Run(new Store.MainForm.MainForm())
     0
