@@ -93,10 +93,10 @@ let run (actions: Actions) (input: TextReader) (output: TextWriter) : unit =
 /// Catalog browsing is connected; the remaining actions await their modules.
 let defaultActions : Actions =
     { ListProducts = fun () -> UI.showProducts Catalog.products
-      AddToCart = fun _ _ -> Error "Add is not implemented yet."
-      RemoveFromCart = fun _ _ -> Error "Remove is not implemented yet."
-      CartText = fun _ -> "View cart is not implemented yet."
-      TotalText = fun _ -> "Checkout is not implemented yet." }
+      AddToCart = CartOps.add
+      RemoveFromCart = CartOps.remove
+      CartText = CartOps.cartText
+      TotalText = CartOps.checkoutText }
 
 [<EntryPoint>]
 let main _ =
