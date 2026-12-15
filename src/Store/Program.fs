@@ -90,10 +90,9 @@ let run (actions: Actions) (input: TextReader) (output: TextWriter) : unit =
 
     loop []
 
-/// Placeholders so the app runs before the other modules exist.
-/// M7 replaces these with the real functions as each member's PR merges.
+/// Catalog browsing is connected; the remaining actions await their modules.
 let defaultActions : Actions =
-    { ListProducts = fun () -> "Browse is not implemented yet."
+    { ListProducts = fun () -> UI.showProducts Catalog.products
       AddToCart = fun _ _ -> Error "Add is not implemented yet."
       RemoveFromCart = fun _ _ -> Error "Remove is not implemented yet."
       CartText = fun _ -> "View cart is not implemented yet."
