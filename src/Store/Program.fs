@@ -98,7 +98,12 @@ let defaultActions : Actions =
       CartText = CartOps.cartText
       TotalText = CartOps.checkoutText }
 
+/// Opens the GUI by default. Run `dotnet run -- --console` for the original text menu.
 [<EntryPoint>]
-let main _ =
-    run defaultActions Console.In Console.Out
+let main argv =
+    if Array.contains "--console" argv then
+        run defaultActions Console.In Console.Out
+    else
+        Gui.run argv
+
     0

@@ -12,7 +12,14 @@
     <Compile Include="Catalog.fs" />
     <Compile Include="UI.fs" />
     <Compile Include="CartOps.fs" />
+    <Compile Include="Gui.fs" />
     <Compile Include="Program.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.*" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.*" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.*" />
   </ItemGroup>
 
 </Project>
