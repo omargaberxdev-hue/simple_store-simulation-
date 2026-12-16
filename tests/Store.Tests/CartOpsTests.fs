@@ -89,6 +89,44 @@ let ``removeMany ignores names that are not in the cart`` () =
     Assert.Equal<string list>(cart, CartOps.removeMany [ "Pencil" ] cart)
 
 [<Fact; Trait("Category", "Unit")>]
+let ``removeQuantity removes only the requested number of units`` () =
+    match CartOps.removeQuantity "Pen" 3 [ "Pen"; "Pen"; "Pen"; "Pen"; "Pen" ] with
+    | Ok cart -> Assert.Equal<string list>([ "Pen"; "Pen" ], cart)
+    | Error msg -> failwith msg
+
+[<Fact; Trait("Category", "Unit")>]
+let ``removeQuantity removes every unit when qty meets or exceeds the count`` () =
+    match CartOps.removeQuantity "Pen" 10 [ "Pen"; "Ruler"; "Pen"; "Pen" ] with
+    | Ok cart -> Assert.Equal<string list>([ "Ruler" ], cart)
+    | Error msg -> failwith msg
+
+[<Fact; Trait("Category", "Unit")>]
+let ``removeQuantity keeps other products and their order`` () =
+    match CartOps.removeQuantity "Pen" 1 [ "Ruler"; "Pen"; "Notebook"; "Pen" ] with
+    | Ok cart -> Assert.Equal<string list>([ "Ruler"; "Pen"; "Notebook" ], cart)
+    | Error msg -> failwith msg
+
+[<Theory; Trait("Category", "Unit")>]
+[<InlineData(0)>]
+[<InlineData(-2)>]
+let ``removeQuantity rejects a non-positive quantity`` (qty: int) =
+    match CartOps.removeQuantity "Pen" qty [ "Pen" ] with
+    | Ok _ -> failwith "expected an error"
+    | Error _ -> ()
+
+[<Fact; Trait("Category", "Unit")>]
+let ``removeQuantity rejects a product that is not in the cart`` () =
+    match CartOps.removeQuantity "Pen" 1 [ "Ruler" ] with
+    | Ok _ -> failwith "expected an error"
+    | Error msg -> Assert.Contains("not in your cart", msg)
+
+[<Fact; Trait("Category", "Unit")>]
+let ``removeQuantity rejects an unknown product`` () =
+    match CartOps.removeQuantity "unknown product" 1 [] with
+    | Ok _ -> failwith "expected an error"
+    | Error msg -> Assert.Contains("Product not found", msg)
+
+[<Fact; Trait("Category", "Unit")>]
 let ``total is zero for an empty cart and sums every entry`` () =
     Assert.Equal(0M, CartOps.total [])
     Assert.Equal(7.50M, CartOps.total [ "Pen"; "Pen"; "Ruler"; "Notebook" ])

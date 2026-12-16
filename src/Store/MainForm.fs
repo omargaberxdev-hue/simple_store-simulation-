@@ -56,12 +56,31 @@ type MainForm() as this =
 
     let removeButton = new Button(Text = "Remove Selected", Width = 140)
 
+    let buyButton = new Button(Text = "Buy", Width = 90)
+
+    let qtyBox =
+        new NumericUpDown(
+            Minimum = 1M,
+            Maximum = 999M,
+            Value = 1M,
+            Width = 60)
+
+    let removeQtyButton = new Button(Text = "Remove Qty", Width = 100)
+
     let totalLabel =
         new Label(
             Text = "Total: $0.00",
-            Font = new Font("Segoe UI", 12.0F, FontStyle.Bold))
+            Font = new Font("Segoe UI", 12.0F, FontStyle.Bold),
+            AutoSize = true,
+            Dock = DockStyle.Left,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Padding = Padding(8, 0, 0, 0))
 
-    let statusLabel = new Label(Text = "", ForeColor = Color.DarkRed)
+    let statusLabel =
+        new Label(
+            Text = "",
+            ForeColor = Color.DarkRed,
+            Dock = DockStyle.Fill)
 
     let money (amount: decimal) =
         "$" + amount.ToString("F2", CultureInfo.InvariantCulture)
@@ -98,22 +117,35 @@ type MainForm() as this =
             false
 
     let onAddSelected () =
-        match productList.SelectedItems.Count with
-        | 0 -> statusLabel.Text <- "Select a product from the list first."
-        | _ ->
-            let name = productList.SelectedItems.[0].Text
-            CartOps.add name cart |> applyAddResult |> ignore
+        if productList.SelectedItems.Count = 0 then
+            statusLabel.Text <- "Select a product from the list first."
+        else
+            let names =
+                [ for item in productList.SelectedItems -> item.Text ]
+
+            let result =
+                names
+                |> List.fold
+                    (fun acc name ->
+                        match acc with
+                        | Ok cartSoFar -> CartOps.add name cartSoFar
+                        | Error err -> Error err)
+                    (Ok cart)
+
+            applyAddResult result |> ignore
 
     let onAddByName () =
         if CartOps.add nameBox.Text cart |> applyAddResult then
             nameBox.Clear()
 
+    let checkedNames () =
+        removeChoices.CheckedItems
+        |> Seq.cast<CartChoice>
+        |> Seq.map (fun choice -> choice.Name)
+        |> List.ofSeq
+
     let onRemove () =
-        let names =
-            removeChoices.CheckedItems
-            |> Seq.cast<CartChoice>
-            |> Seq.map (fun choice -> choice.Name)
-            |> List.ofSeq
+        let names = checkedNames ()
 
         if List.isEmpty names then
             statusLabel.Text <- "Check at least one product type to remove."
@@ -121,6 +153,36 @@ type MainForm() as this =
             cart <- CartOps.removeMany names cart
             statusLabel.Text <- ""
             refreshCart ()
+
+    let onRemoveQty () =
+        let names = checkedNames ()
+
+        if List.isEmpty names then
+            statusLabel.Text <- "Check at least one product type to remove."
+        else
+            let qty = int qtyBox.Value
+
+            cart <-
+                names
+                |> List.fold
+                    (fun cartSoFar name ->
+                        match CartOps.removeQuantity name qty cartSoFar with
+                        | Ok newCart -> newCart
+                        | Error _ -> cartSoFar)
+                    cart
+
+            statusLabel.Text <- ""
+            refreshCart ()
+
+    let onBuy () =
+        let total = CartOps.total cart
+        let items = List.length cart
+
+        MessageBox.Show(
+            $"Items: {items}\nTotal: {money total}",
+            "Purchase",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Information) |> ignore
 
     do
         this.Text <- "Store Simulator"
@@ -174,20 +236,31 @@ type MainForm() as this =
         cartLayout.Controls.Add(removeChoices, 0, 1) |> ignore
         groupCart.Controls.Add(cartLayout) |> ignore
 
+        let totalBar =
+            new Panel(
+                Dock = DockStyle.Top,
+                Height = 36,
+                Padding = Padding(0, 4, 0, 4))
+
         let bottomPanel =
             new FlowLayoutPanel(
                 AutoSize = true,
                 Dock = DockStyle.Top,
                 FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
+                WrapContents = true,
                 Padding = Padding(0, 8, 0, 8))
         bottomPanel.Controls.Add(removeButton) |> ignore
-        bottomPanel.Controls.Add(totalLabel) |> ignore
-        bottomPanel.Controls.Add(statusLabel) |> ignore
+        bottomPanel.Controls.Add(new Label(Text = "Qty:")) |> ignore
+        bottomPanel.Controls.Add(qtyBox) |> ignore
+        bottomPanel.Controls.Add(removeQtyButton) |> ignore
+        bottomPanel.Controls.Add(buyButton) |> ignore
 
         layout.Controls.Add(groupProducts) |> ignore
         layout.Controls.Add(addPanel) |> ignore
         layout.Controls.Add(groupCart) |> ignore
+        totalBar.Controls.Add(statusLabel) |> ignore
+        totalBar.Controls.Add(totalLabel) |> ignore
+        layout.Controls.Add(totalBar) |> ignore
         layout.Controls.Add(bottomPanel) |> ignore
 
         container.Controls.Add(layout) |> ignore
@@ -196,6 +269,8 @@ type MainForm() as this =
         addButton.Click.Add(fun _ -> onAddSelected ())
         addByNameButton.Click.Add(fun _ -> onAddByName ())
         removeButton.Click.Add(fun _ -> onRemove ())
+        removeQtyButton.Click.Add(fun _ -> onRemoveQty ())
+        buyButton.Click.Add(fun _ -> onBuy ())
         nameBox.KeyDown.Add(fun args ->
             if args.KeyCode = Keys.Enter then
                 onAddByName ()

@@ -54,6 +54,39 @@ module CartOps =
     let removeMany (names: string list) (cart: string list) : string list =
         cart |> List.filter (fun item -> not (List.contains item names))
 
+    /// Removes up to `qty` units of one product, keeping cart order. If `qty`
+    /// is greater than or equal to the number of units in the cart, every unit
+    /// is removed. Returns an error for blank/unknown names, a product that is
+    /// not in the cart, or a non-positive quantity.
+    let removeQuantity (name: string) (qty: int) (cart: string list) : Result<string list, string> =
+        let name = if isNull name then "" else name.Trim()
+
+        if name = "" then
+            Error "Product name cannot be empty."
+        elif qty <= 0 then
+            Error "Quantity must be at least 1."
+        else
+            match Catalog.tryFind name with
+            | None -> Error $"Product not found: {name}"
+            | Some product ->
+                let occurrences =
+                    cart |> List.filter ((=) product.Name) |> List.length
+
+                if occurrences = 0 then
+                    Error $"{product.Name} is not in your cart."
+                else
+                    let toKeep = max 0 (occurrences - qty)
+
+                    let rec go kept acc rest =
+                        match rest with
+                        | [] -> List.rev acc
+                        | h :: t when h = product.Name && kept < toKeep ->
+                            go (kept + 1) (h :: acc) t
+                        | h :: t when h = product.Name -> go kept acc t
+                        | h :: t -> go kept (h :: acc) t
+
+                    Ok(go 0 [] cart)
+
     let total (cart: string list) : decimal = cart |> List.sumBy priceOf
 
     let private lines (cart: string list) : string list =
